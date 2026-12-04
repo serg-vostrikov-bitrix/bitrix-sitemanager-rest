@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+# The HTTP check local/modules/vsm.restadmin/tests/http-check.sh does not run
+# here. It needs a licensed Bitrix install that is not in the repository.
+# Run it locally before merge.
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: none
+          coverage: none
+
+      - name: PHP syntax
+        run: |
+          find local -name '*.php' -print0 | xargs -0 -n1 -P4 php -l | grep -v '^No syntax errors' || true
+          # xargs exits non-zero if any php -l fails; re-run to propagate it
+          find local -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+      - name: Shell syntax
+        run: |
+          git ls-files -z '*.sh' | xargs -0 -n1 bash -n
+          git ls-files -z '*.sh' | xargs -0 shellcheck -S error
+
+      - name: Line endings
+        run: |
+          bad=$(git ls-files -z 'local/*' '*.sh' | xargs -0 grep -lI $'\r' || true)
+          if [ -n "$bad" ]; then
+            echo "CRLF found in:"
+            echo "$bad"
+            exit 1
+          fi

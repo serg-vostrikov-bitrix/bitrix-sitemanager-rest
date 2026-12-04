@@ -34,6 +34,8 @@ Run `docker compose up -d web` after you add or change the mount. Install the mo
 
 Run the HTTP check from Git Bash with `local/modules/vsm.restadmin/tests/http-check.sh`.
 
+CI checks PHP and shell syntax on every pull request to `main`. CI does not run the HTTP check, because it needs a licensed Bitrix install. Run the HTTP check locally before you merge.
+
 ## Sources
 
 The copy is registered with the key from `secrets/bitrix_license_key.txt`, and sources
