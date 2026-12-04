@@ -1,46 +1,99 @@
-# 1C-Bitrix: Site Manager (Business) in Docker
+# Управление REST для 1С-Битрикс: Управление сайтом
 
-Local install of 1C-Bitrix Site Manager, edition Business, version 26.150.0.
+**Админка для вебхуков и локальных приложений REST API в коробочном «1С-Битрикс: Управление сайтом» (БУС).**
 
-## Layout
+[![CI](https://github.com/serg-vostrikov-bitrix/bitrix-sitemanager-rest/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/serg-vostrikov-bitrix/bitrix-sitemanager-rest/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
+![Версия модуля](https://img.shields.io/badge/vsm.restadmin-1.0.0-blue)
+<br>
+![1С-Битрикс](https://img.shields.io/badge/1%D0%A1--%D0%91%D0%B8%D1%82%D1%80%D0%B8%D0%BA%D1%81-%D0%A3%D0%BF%D1%80%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%81%D0%B0%D0%B9%D1%82%D0%BE%D0%BC-E31E24)
+![Проверено на 26.150.0](https://img.shields.io/badge/%D0%BF%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%B5%D0%BD%D0%BE%20%D0%BD%D0%B0-26.150.0-E31E24)
+![PHP 8.2](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)
+![REST API](https://img.shields.io/badge/REST%20API-%D0%B2%D0%B5%D0%B1%D1%85%D1%83%D0%BA%D0%B8%20%2B%20OAuth-2FC7F7)
+![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)
 
-| Path | What it is |
+В БУС есть тот же модуль `rest`, что и в Битрикс24: методы, вебхуки, события, OAuth для приложений. Но в админке БУС нет страниц для управления ими. В Битрикс24 эти страницы находятся в разделе «Разработчикам», а в БУС их нет. Модуль `vsm.restadmin` добавляет эти страницы в админку. Он использует стандартные компоненты модуля `rest`, поэтому вся логика остаётся штатной.
+
+## 🎯 Зачем
+
+Вам нужно связать сайт на БУС с другим сервисом: с CRM, учётной системой, складом, ботом или внутренним порталом. Обычно для этого пишут собственный API: контроллеры, авторизацию, документацию. Модуль даёт готовый путь:
+
+- **Сервис обращается к сайту** через входящий вебхук. Создайте вебхук, отметьте права и передайте сервису адрес. Сервис вызывает стандартные методы REST, например `user.get`.
+- **Сайт сообщает сервису о событиях** через исходящий вебхук. Укажите адрес обработчика и событие. Сайт отправит запрос при каждом событии.
+- **Сервису нужна полноценная авторизация** — создайте локальное приложение. Сервис получит `client_id` и `client_secret` и будет работать по OAuth 2.0 с токенами.
+
+Методы REST в БУС совпадают с методами Битрикс24 для общих модулей. Поэтому подходят документация, SDK и опыт работы с REST Битрикс24.
+
+## 🧩 Что добавляет модуль
+
+В админке появляется раздел **Сервисы → REST**. Раздел видят только администраторы.
+
+| Страница | Что делает |
 |---|---|
-| `business_encode.zip` | Original distribution |
-| `docker-compose.yml`, `docker/` | PHP 8.2 + Apache and MySQL 8.0 |
-| `secrets/bitrix_license_key.txt` | License key (not for git) |
-| `secrets/admin.txt` | Admin login and password (not for git) |
-| `src/` | Read-only snapshot of the installed site code, for browsing sources |
+| **Входящие веб-хуки** | Список, создание, изменение и удаление вебхуков. Форма показывает пароль вебхука и пример адреса вызова. Права показаны названиями, например «Пользователи (user)». |
+| **Исходящие веб-хуки** | Подписка адреса обработчика на событие из списка событий. Форма показывает токен приложения и умеет выпустить новый токен. |
+| **Локальные приложения** | Список и форма приложения: название, адрес обработчика, адрес установки, права, активность. После сохранения форма показывает `client_id` и `client_secret`. |
+| **Настройки модуля** | Адрес сервера авторизации REST — опция `oauth_server` модуля `rest`. Пустое поле — сервер по умолчанию. |
 
-The running site lives in the Docker volume `site` (`/var/www/html`), not in `src/`.
-A Windows bind mount made the installer too slow, so code runs from a Linux volume.
-Refresh the snapshot after updates: `docker cp bitrix-web:/var/www/html/. src/`.
+Формы вебхуков используют штатные компоненты `bitrix:rest.hook.ap.*` и `bitrix:rest.hook.event.*`. Модуль добавляет к ним свой шаблон `vsm_admin` в стиле админки: вкладка, таблица полей, кнопки «Сохранить» и «Отменить». Форма локального приложения — собственная страница модуля на `CAdminTabControl`.
 
-## Run
+## 🔐 Сервер авторизации и PocketAuth24
 
+Входящие вебхуки работают без сервера авторизации: сайт сам проверяет пароль вебхука. Локальные приложения и доставка событий используют сервер авторизации. Сервер выдаёт приложению `client_id` и `client_secret`, обслуживает токены и передаёт события. По умолчанию это облачный OAuth-сервер Битрикс24.
+
+Интеграции с БУС чаще всего внутренние: сайт, учётная система и обработчики работают в одной сети. Для них нет смысла зависеть от внешней инфраструктуры вендора ради токенов и событий. [PocketAuth24](https://github.com/serg-vostrikov-bitrix/pocketauth24) — сервер авторизации, который работает в вашей сети. Это один контейнер и база PostgreSQL.
+
+- **Для отладки.** Запустите PocketAuth24 рядом с локальным сайтом. Приложения, токены и события работают без внешней сети и без регистрации сайта в облаке.
+- **Для продакшена.** Запуск приложений, обновление токенов и доставка событий не зависят от доступности облака и сетевого маршрута к нему.
+
+Укажите адрес PocketAuth24 в настройках модуля. Чтобы вернуть облачный сервер Битрикс24, очистите поле. Модуль работает с обоими вариантами.
+
+> ⚠️ Смена сервера авторизации отвязывает уже созданные локальные приложения: их учётные данные выдал прежний сервер. Выберите сервер до создания приложений.
+
+## 📦 Установка
+
+Требования: «1С-Битрикс: Управление сайтом» с модулем `rest`. Модуль проверен на редакции «Бизнес» версии 26.150.0 с PHP 8.2.
+
+1. Скопируйте папку `local/modules/vsm.restadmin` в `/local/modules/` вашего сайта.
+2. Откройте **Marketplace → Установленные решения** (`/bitrix/admin/partner_modules.php`) и установите модуль «Управление REST».
+3. Откройте раздел **Сервисы → REST**.
+
+Установщик копирует страницы в `/bitrix/admin/` и шаблоны форм в `/local/templates/.default/components/bitrix/`. Веб-сервер должен иметь право записи в `/local/templates/`. При удалении модуль убирает только свои файлы. Данные модуля `rest` остаются на месте.
+
+## ✅ Проверки
+
+- **CI** на каждый pull request в `main` проверяет синтаксис PHP и shell-скриптов и переводы строк.
+- **HTTP-проверка** `local/modules/vsm.restadmin/tests/http-check.sh` проходит по страницам модуля на живом сайте. Она создаёт, меняет и удаляет вебхуки и приложения, проверяет права доступа и защиту форм. Ей нужен работающий БУС, поэтому в CI она не запускается. Запустите её локально перед мержем:
+
+```bash
+bash local/modules/vsm.restadmin/tests/http-check.sh < /dev/null
 ```
+
+## 🐳 Для справки: локальный стенд БУС в Docker
+
+Модуль можно взять как есть и поставить на любой сайт. Для разработки в репозитории есть Docker-стенд, который запускает БУС локально. Дистрибутив и ключ лицензии в репозиторий не входят.
+
+| Путь | Что это |
+|---|---|
+| `docker-compose.yml`, `docker/` | PHP 8.2 + Apache и MySQL 8.0 |
+| `business_encode.zip` | Дистрибутив БУС (положите сами, в git не входит) |
+| `secrets/` | Ключ лицензии и пароль администратора (в git не входит) |
+| `src/` | Снимок кода установленного сайта для чтения исходников (в git не входит) |
+
+```bash
 docker compose up -d
 ```
 
-- Site: http://localhost:8080/
-- Admin: http://localhost:8080/bitrix/admin/ (credentials in `secrets/admin.txt`)
-- MySQL: `localhost:3307`, database `bitrix`, user `bitrix` / `bitrix` (root / `root`)
+- Сайт: http://localhost:8080/
+- Админка: http://localhost:8080/bitrix/admin/
+- MySQL: `localhost:3307`, база `bitrix`, пользователь `bitrix` / `bitrix`
 
-## REST administration module
+Сайт работает из Docker-тома `site` (`/var/www/html`). Папка модуля подключена в контейнер как `/var/www/html/local/modules/vsm.restadmin`, поэтому правки применяются сразу. Папка `/var/www/html/local` в новом контейнере принадлежит root. Перед первой установкой модуля выполните:
 
-The module source is in `local/modules/vsm.restadmin/`. Docker Compose mounts this folder at `/var/www/html/local/modules/vsm.restadmin` in the `web` container.
+```bash
+docker exec bitrix-web sh -c 'mkdir -p /var/www/html/local/templates && chown -R www-data:www-data /var/www/html/local/templates'
+```
 
-Run `docker compose up -d web` after you add or change the mount. Install the module from `/bitrix/admin/partner_modules.php`.
+## 📄 Лицензия
 
-Run the HTTP check from Git Bash with `local/modules/vsm.restadmin/tests/http-check.sh`.
-
-CI checks PHP and shell syntax on every pull request to `main`. CI does not run the HTTP check, because it needs a licensed Bitrix install. Run the HTTP check locally before you merge.
-
-## Sources
-
-The copy is registered with the key from `secrets/bitrix_license_key.txt`, and sources
-were requested for all 47 modules through the update system
-(`/bitrix/admin/update_system.php`). The distribution already ships open source code;
-only 13 licensing and protection files stay encoded (for example `main/include.php`,
-`main/classes/general/update_client.php`, `main/lib/license.php`,
-`main/lib/security/w/*`, `main/install/wizard/wizard.php`, `landing/lib/mutator.php`).
+[MIT](LICENSE). Независимый проект, не продукт компании «1С-Битрикс».
