@@ -54,9 +54,17 @@
 
 Требования: «1С-Битрикс: Управление сайтом» с модулем `rest`. Модуль проверен на редакции «Бизнес» версии 26.150.0 с PHP 8.2.
 
+### Установка из релиза
+
+1. Скачайте архив `vsm.restadmin-<версия>.zip` со страницы [GitHub Releases](https://github.com/serg-vostrikov-bitrix/bitrix-sitemanager-rest/releases).
+2. Распакуйте архив в `/local/modules/` вашего сайта. Получится папка `/local/modules/vsm.restadmin/`.
+3. Откройте **Marketplace → Установленные решения** (`/bitrix/admin/partner_modules.php`) и установите модуль «Управление REST».
+4. Откройте раздел **Сервисы → REST**.
+
+### Установка из репозитория
+
 1. Скопируйте папку `local/modules/vsm.restadmin` в `/local/modules/` вашего сайта.
-2. Откройте **Marketplace → Установленные решения** (`/bitrix/admin/partner_modules.php`) и установите модуль «Управление REST».
-3. Откройте раздел **Сервисы → REST**.
+2. Выполните шаги 3 и 4 из раздела «Установка из релиза».
 
 Установщик копирует страницы в `/bitrix/admin/` и шаблоны форм в `/local/templates/.default/components/bitrix/`. Веб-сервер должен иметь право записи в `/local/templates/`. При удалении модуль убирает только свои файлы. Данные модуля `rest` остаются на месте.
 
@@ -68,6 +76,14 @@
 ```bash
 bash local/modules/vsm.restadmin/tests/http-check.sh < /dev/null
 ```
+
+## 🚀 Выпуск релиза
+
+1. Увеличьте `VERSION` и `VERSION_DATE` в `local/modules/vsm.restadmin/install/version.php`.
+2. Влейте изменения в `main`.
+3. Создайте тег `vX.Y.Z` на коммите `main` и отправьте его: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+Workflow `release.yml` собирает архив скриптом `scripts/build-release.sh` и публикует релиз на GitHub. Архив не содержит папку `tests/`. Если тег и `VERSION` различаются, workflow завершается с ошибкой.
 
 ## 🐳 Для справки: локальный стенд БУС в Docker
 
