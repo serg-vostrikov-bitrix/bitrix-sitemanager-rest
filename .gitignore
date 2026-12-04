@@ -1,0 +1,9 @@
+# Credentials and license
+secrets/
+
+# Proprietary 1C-Bitrix distribution and source snapshot (licensed, not for git)
+business_encode.zip
+src/
+
+# Local agent settings
+.claude/settings.local.json

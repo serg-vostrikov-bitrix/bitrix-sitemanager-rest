@@ -1,0 +1,20 @@
+<?php
+$MESS['VSM_RESTADMIN_APP_SCOPE_REQUIRED'] = 'Выберите хотя бы одно право.';
+$MESS['VSM_RESTADMIN_APP_ADD_TITLE'] = 'Добавить локальное приложение';
+$MESS['VSM_RESTADMIN_APP_EDIT_TITLE'] = 'Изменить локальное приложение';
+$MESS['VSM_RESTADMIN_APP_TAB'] = 'Приложение';
+$MESS['VSM_RESTADMIN_APP_NAME'] = 'Название';
+$MESS['VSM_RESTADMIN_APP_URL'] = 'Адрес обработчика';
+$MESS['VSM_RESTADMIN_APP_INSTALL_URL'] = 'Адрес установки';
+$MESS['VSM_RESTADMIN_APP_SCOPES'] = 'Права';
+$MESS['VSM_RESTADMIN_APP_ACTIVE'] = 'Активно';
+$MESS['VSM_RESTADMIN_APP_CLIENT_ID'] = 'Идентификатор клиента';
+$MESS['VSM_RESTADMIN_APP_CLIENT_SECRET'] = 'Секрет клиента';
+$MESS['VSM_RESTADMIN_APP_NAME_REQUIRED'] = 'Укажите название.';
+$MESS['VSM_RESTADMIN_APP_URL_REQUIRED'] = 'Укажите адрес обработчика.';
+$MESS['VSM_RESTADMIN_APP_URL_INVALID'] = 'Адрес обработчика должен использовать HTTP или HTTPS.';
+$MESS['VSM_RESTADMIN_APP_INSTALL_URL_INVALID'] = 'Адрес установки должен использовать HTTP или HTTPS.';
+$MESS['VSM_RESTADMIN_APP_SESSION_ERROR'] = 'Сеанс завершён. Обновите страницу и повторите попытку.';
+$MESS['VSM_RESTADMIN_APP_CREDENTIALS_ERROR'] = 'Сайт не получил учётные данные приложения от сервера авторизации.';
+$MESS['VSM_RESTADMIN_APP_NOT_FOUND'] = 'Локальное приложение не найдено.';
+$MESS['VSM_RESTADMIN_NO_REST'] = 'Модуль REST не установлен.';

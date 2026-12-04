@@ -1,0 +1,20 @@
+<?php
+$MESS['VSM_RESTADMIN_APP_ADD_TITLE'] = 'Add local application';
+$MESS['VSM_RESTADMIN_APP_EDIT_TITLE'] = 'Edit local application';
+$MESS['VSM_RESTADMIN_APP_TAB'] = 'Application';
+$MESS['VSM_RESTADMIN_APP_NAME'] = 'Name';
+$MESS['VSM_RESTADMIN_APP_URL'] = 'Handler URL';
+$MESS['VSM_RESTADMIN_APP_INSTALL_URL'] = 'Install URL';
+$MESS['VSM_RESTADMIN_APP_SCOPES'] = 'Scopes';
+$MESS['VSM_RESTADMIN_APP_ACTIVE'] = 'Active';
+$MESS['VSM_RESTADMIN_APP_CLIENT_ID'] = 'Client ID';
+$MESS['VSM_RESTADMIN_APP_CLIENT_SECRET'] = 'Client secret';
+$MESS['VSM_RESTADMIN_APP_NAME_REQUIRED'] = 'Name is required.';
+$MESS['VSM_RESTADMIN_APP_URL_REQUIRED'] = 'Handler URL is required.';
+$MESS['VSM_RESTADMIN_APP_URL_INVALID'] = 'Handler URL must use HTTP or HTTPS.';
+$MESS['VSM_RESTADMIN_APP_INSTALL_URL_INVALID'] = 'Install URL must use HTTP or HTTPS.';
+$MESS['VSM_RESTADMIN_APP_SESSION_ERROR'] = 'The session has expired. Reload the page and try again.';
+$MESS['VSM_RESTADMIN_APP_CREDENTIALS_ERROR'] = 'The site did not get application credentials from the authorization server.';
+$MESS['VSM_RESTADMIN_APP_NOT_FOUND'] = 'The local application does not exist.';
+$MESS['VSM_RESTADMIN_APP_SCOPE_REQUIRED'] = 'Select at least one scope.';
+$MESS['VSM_RESTADMIN_NO_REST'] = 'The REST module is not installed.';

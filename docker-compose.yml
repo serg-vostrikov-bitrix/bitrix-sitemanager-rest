@@ -1,0 +1,33 @@
+services:
+  web:
+    build: ./docker/php
+    container_name: bitrix-web
+    ports:
+      - "8080:80"
+    volumes:
+      - site:/var/www/html
+      - ./local/modules/vsm.restadmin:/var/www/html/local/modules/vsm.restadmin
+      - ./business_encode.zip:/dist/business_encode.zip:ro
+      - ./secrets:/secrets:ro
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    container_name: bitrix-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: bitrix
+      MYSQL_USER: bitrix
+      MYSQL_PASSWORD: bitrix
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/bitrix.cnf:ro
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  site:
