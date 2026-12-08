@@ -109,7 +109,7 @@ if (is_array($arResult['SCOPE'])):
 			: Loc::getMessage('REST_SCOPE_'.mb_strtoupper($scope));
 		$scopeName = (string)$scopeName === '' ? $c->encode($scope) : $c->encode($scopeName);
 		$scopeCode = $c->encode($scope);
-		$checked = in_array($scope, $info['SCOPE'], true) ? ' checked="checked"' : '';
+		$checked = in_array($scope, (array)($info['SCOPE'] ?? []), true) ? ' checked="checked"' : '';
 ?>
 				<label for="APP_<?=$scopeCode?>"><input type="checkbox" name="SCOPE[]" id="APP_<?=$scopeCode?>" value="<?=$scopeCode?>"<?=$checked?>> <?=$scopeName?> <small>(<?=$scopeCode?>)</small></label>
 <?php
