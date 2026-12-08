@@ -133,7 +133,7 @@ if ($isPost)
 				if ($result->isSuccess())
 				{
 					$created = \Bitrix\Rest\AppTable::getByPrimary($id)->fetch();
-					if (!$created || str_starts_with($created['CLIENT_ID'], 'no_client_id_'))
+					if (!$created || str_starts_with((string)$created['CLIENT_ID'], 'no_client_id_'))
 					{
 						\Bitrix\Rest\AppTable::delete($id);
 						$id = 0;

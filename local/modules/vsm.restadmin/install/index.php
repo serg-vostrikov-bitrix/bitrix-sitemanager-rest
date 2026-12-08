@@ -19,7 +19,6 @@ class vsm_restadmin extends CModule
 
 	public function __construct()
 	{
-		$version = array();
 		include __DIR__.'/version.php';
 
 		$this->MODULE_VERSION = $arModuleVersion['VERSION'];
